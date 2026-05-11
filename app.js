@@ -1,5 +1,5 @@
-const SUPABASE_URL = 'https://argcfxzrqsdzhgmsmjbc.supabase.co';
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFyZ2NmeHpycXNkemhnbXNtamJjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg0NzMzNDksImV4cCI6MjA5NDA0OTM0OX0.BK5ahCttRvH7HtcjEb_QdRh0yRpESWTddnsAEVHaYmQ';
+const SUPABASE_URL = 'https://xlnhgsemreqweqkislqd.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhsbmhnc2VtcmVxd2Vxa2lzbHFkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg0NjYyNzUsImV4cCI6MjA5NDA0MjI3NX0.KK3ANCCg9pWprCjo7ta0t8hLQwWNiZVQlUIr5wsVXWE';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 // ===== DATA =====
@@ -93,8 +93,9 @@ async function fetchData() {
     
     showToast('✅ โหลดข้อมูลสำเร็จ', 'success');
   } catch (err) {
-    console.error('Supabase Fetch Error:', err);
-    showToast('❌ ไม่สามารถโหลดข้อมูลจาก Database ได้', 'error');
+    console.error('Supabase Fetch Error Details:', err);
+    const errorMsg = err.message || JSON.stringify(err);
+    showToast(`❌ Database Error: ${errorMsg}`, 'error');
   }
 }
 
