@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard ขนส่ง - สรุปยอดเติมน้ำมันประจำปี 2569</title>
+    <meta name="description" content="Interactive Dashboard สำหรับติดตามค่าใช้จ่ายน้ำมันรถขนส่งประจำปี 2569">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Ambient Background -->
+    <div class="ambient-bg">
+        <div class="ambient-orb orb-1"></div>
+        <div class="ambient-orb orb-2"></div>
+        <div class="ambient-orb orb-3"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header" id="app-header">
+            <div class="header-left">
+                <div class="logo-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1>Transport Dashboard</h1>
+                    <p class="header-subtitle">สรุปยอดการเติมน้ำมัน ประจำปี 2569</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="live-indicator">
+                    <span class="live-dot"></span>
+                    <span>LIVE DATA</span>
+                </div>
+                <div class="header-date" id="header-date"></div>
+            </div>
+        </header>
+
+        <!-- Upload Section -->
+        <section class="upload-section" id="upload-section">
+            <input type="file" id="csv-file-input" accept=".csv" hidden>
+            <div class="upload-bar">
+                <div class="upload-bar-left">
+                    <div class="upload-icon-wrap">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    </div>
+                    <div>
+                        <span class="upload-title">อัปโหลดไฟล์ CSV</span>
+                        <span class="upload-hint">ลากไฟล์มาวางหรือคลิกเพื่อเลือกไฟล์ (.csv)</span>
+                    </div>
+                </div>
+                <div class="upload-bar-right">
+                    <span class="upload-status" id="upload-status"></span>
+                    <button class="upload-btn" id="upload-btn" onclick="document.getElementById('csv-file-input').click()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        เลือกไฟล์
+                    </button>
+                </div>
+            </div>
+            <!-- Drop overlay -->
+            <div class="drop-overlay" id="drop-overlay">
+                <div class="drop-overlay-inner">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    <span>วางไฟล์ CSV ที่นี่</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Toast -->
+        <div class="toast" id="toast"></div>
+
+        <!-- Filter Bar -->
+        <section class="filter-bar" id="filter-bar">
+            <div class="filter-group">
+                <label class="filter-label">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                    เลือกรถ
+                </label>
+                <select id="vehicle-filter" class="filter-select">
+                    <option value="all">🚛 รถทุกคัน</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label class="filter-label">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    เลือกคนขับ
+                </label>
+                <select id="driver-filter" class="filter-select">
+                    <option value="all">👤 คนขับทุกคน</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label class="filter-label">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+                    ประเภทข้อมูล
+                </label>
+                <select id="metric-filter" class="filter-select">
+                    <option value="cost">💰 ค่าน้ำมัน (บาท)</option>
+                    <option value="km">🛣️ ระยะทาง (กม.)</option>
+                    <option value="liters">⛽ ปริมาณน้ำมัน (ลิตร)</option>
+                    <option value="trips">🔄 จำนวนเที่ยว</option>
+                    <option value="weight">📦 น้ำหนัก (กก.)</option>
+                    <option value="costPerKg">📊 ค่าเฉลี่ย/กก.</option>
+                    <option value="costPerKm">📊 ค่าเฉลี่ย/กม.</option>
+                    <option value="costPerLiter">📊 ค่าเฉลี่ย/ลิตร</option>
+                    <option value="costPerTrip">📊 ค่าเฉลี่ย/เที่ยว</option>
+                </select>
+            </div>
+            <button class="filter-reset" id="reset-btn" title="รีเซ็ตตัวกรอง">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                รีเซ็ต
+            </button>
+        </section>
+
+        <!-- KPI Cards -->
+        <section class="kpi-section" id="kpi-section">
+            <div class="kpi-card" id="kpi-total-cost" style="--accent: var(--kpi-1)">
+                <div class="kpi-icon">💰</div>
+                <div class="kpi-content">
+                    <span class="kpi-label">ค่าน้ำมันรวม</span>
+                    <span class="kpi-value" id="kpi-cost-val">-</span>
+                    <span class="kpi-unit">บาท</span>
+                </div>
+            </div>
+            <div class="kpi-card" id="kpi-total-km" style="--accent: var(--kpi-2)">
+                <div class="kpi-icon">🛣️</div>
+                <div class="kpi-content">
+                    <span class="kpi-label">ระยะทางรวม</span>
+                    <span class="kpi-value" id="kpi-km-val">-</span>
+                    <span class="kpi-unit">กิโลเมตร</span>
+                </div>
+            </div>
+            <div class="kpi-card" id="kpi-total-liters" style="--accent: var(--kpi-3)">
+                <div class="kpi-icon">⛽</div>
+                <div class="kpi-content">
+                    <span class="kpi-label">น้ำมันรวม</span>
+                    <span class="kpi-value" id="kpi-liters-val">-</span>
+                    <span class="kpi-unit">ลิตร</span>
+                </div>
+            </div>
+            <div class="kpi-card" id="kpi-total-trips" style="--accent: var(--kpi-4)">
+                <div class="kpi-icon">🔄</div>
+                <div class="kpi-content">
+                    <span class="kpi-label">จำนวนเที่ยวรวม</span>
+                    <span class="kpi-value" id="kpi-trips-val">-</span>
+                    <span class="kpi-unit">เที่ยว</span>
+                </div>
+            </div>
+            <div class="kpi-card" id="kpi-total-weight" style="--accent: var(--kpi-5)">
+                <div class="kpi-icon">📦</div>
+                <div class="kpi-content">
+                    <span class="kpi-label">น้ำหนักรวม</span>
+                    <span class="kpi-value" id="kpi-weight-val">-</span>
+                    <span class="kpi-unit">กก.</span>
+                </div>
+            </div>
+            <div class="kpi-card" id="kpi-avg-cost-km" style="--accent: var(--kpi-6)">
+                <div class="kpi-icon">📊</div>
+                <div class="kpi-content">
+                    <span class="kpi-label">เฉลี่ยต่อ กม.</span>
+                    <span class="kpi-value" id="kpi-avg-val">-</span>
+                    <span class="kpi-unit">บาท/กม.</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Charts Grid -->
+        <section class="charts-grid">
+            <!-- Main Line Chart -->
+            <div class="chart-card chart-wide" id="chart-main-card">
+                <div class="chart-header">
+                    <h3 id="chart-main-title">📈 แนวโน้มค่าน้ำมันรายเดือน</h3>
+                    <div class="chart-actions">
+                        <button class="chart-btn active" data-chart-type="line" onclick="switchMainChart('line')">เส้น</button>
+                        <button class="chart-btn" data-chart-type="bar" onclick="switchMainChart('bar')">แท่ง</button>
+                    </div>
+                </div>
+                <div class="chart-body">
+                    <canvas id="chart-main"></canvas>
+                </div>
+            </div>
+
+            <!-- Pie Chart -->
+            <div class="chart-card" id="chart-pie-card">
+                <div class="chart-header">
+                    <h3 id="chart-pie-title">🍩 สัดส่วนค่าน้ำมันแต่ละรถ</h3>
+                </div>
+                <div class="chart-body chart-body-pie">
+                    <canvas id="chart-pie"></canvas>
+                </div>
+            </div>
+
+            <!-- Bar Comparison -->
+            <div class="chart-card" id="chart-compare-card">
+                <div class="chart-header">
+                    <h3 id="chart-compare-title">📊 เปรียบเทียบรถแต่ละคัน</h3>
+                </div>
+                <div class="chart-body">
+                    <canvas id="chart-compare"></canvas>
+                </div>
+            </div>
+
+            <!-- Efficiency Chart -->
+            <div class="chart-card" id="chart-efficiency-card">
+                <div class="chart-header">
+                    <h3>⚡ ประสิทธิภาพต่อเที่ยว (บาท/เที่ยว)</h3>
+                </div>
+                <div class="chart-body">
+                    <canvas id="chart-efficiency"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Data Table -->
+        <section class="table-section" id="table-section">
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3>📋 ตารางข้อมูลรายละเอียด</h3>
+                </div>
+                <div class="table-wrapper">
+                    <table class="data-table" id="data-table">
+                        <thead>
+                            <tr id="table-head"></tr>
+                        </thead>
+                        <tbody id="table-body"></tbody>
+                        <tfoot id="table-foot"></tfoot>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>Transport Dashboard © 2569 — สรุปยอดการเติมน้ำมัน</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
