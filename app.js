@@ -24,6 +24,7 @@ const metricLabels = {
 let selectedVehicle = 'all';
 let selectedDriver = 'all';
 let selectedMetric = 'cost';
+let selectedYear = 2569;
 let mainChartType = 'line';
 let chartMain, chartPie, chartCompare, chartEfficiency;
 
@@ -64,10 +65,15 @@ async function fetchData() {
     const { data: mData, error: mError } = await sb
       .from('v_monthly_detail')
       .select('*')
-      .eq('year', 2569) 
+      .eq('year', selectedYear) 
       .order('month');
 
     if (mError) throw mError;
+    
+    // Update Dashboard Title
+    document.title = `Dashboard ขนส่ง - สรุปยอดเติมน้ำมันประจำปี ${selectedYear}`;
+    document.querySelector('header h1').textContent = 'Transport Dashboard';
+    document.querySelector('header p').textContent = `สรุปยอดการเติมน้ำมัน ประจำปี ${selectedYear}`;
 
     // Initialize rawData structure
     rawData = vehicles.map(() => new Array(12).fill(null));
@@ -417,7 +423,14 @@ async function parseCSV(text) {
   
   showToast('📤 กำลังบันทึกลง Supabase...', 'info');
   
-  const currentYear = 2569; // Hardcoded or extracted from header
+  // Extract year from first line (e.g., "สรุปยอดการเติมน้ำมัน (บาท) ประจำปี 2569")
+  let currentYear = 2569;
+  const yearMatch = lines[0].match(/\d{4}/);
+  if (yearMatch) {
+    currentYear = parseInt(yearMatch[0]);
+    selectedYear = currentYear; // Update global state to show this year after upload
+    console.log(`Detected Year: ${currentYear}`);
+  }
 
   for (let r = 3; r < lines.length; r++) {
     const row = parseRow(lines[r]);
